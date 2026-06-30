@@ -1,0 +1,19 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Large local dataset artifacts
+NEWDATASET/raw_web_images/
+NEWDATASET/augmented_web_images/
+NEWDATASET/finalDataset/*.jpg
+NEWDATASET/finalDataset/train/*.jpg
+NEWDATASET/finalDataset/valid/*.jpg
+NEWDATASET/finalDataset/test/*.jpg
+
+# Keep the label spreadsheets in git
+!NEWDATASET/finalDataset/image_labels.xlsx
+!NEWDATASET/finalDataset/train/image_labels.xlsx
+!NEWDATASET/finalDataset/valid/image_labels.xlsx
+!NEWDATASET/finalDataset/test/image_labels.xlsx
