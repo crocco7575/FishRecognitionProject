@@ -1,126 +1,154 @@
+<div align="center">
+
 # Fish Recognition Project
 
-This project trains and runs a computer vision model for identifying rockfish species from images. It uses an EfficientNet-B3 backbone, a custom classification head, and a dataset pipeline that goes from raw collected images to augmentation, labeling, train/validation/test splitting, training, and inference.
+### PyTorch-based computer vision pipeline for rockfish species classification
 
-The repository is organized to show the full workflow that was used locally:
+[![Python](https://img.shields.io/badge/Python-3.x-1f6feb?style=for-the-badge&logo=python&logoColor=white)](requirements.txt)
+[![PyTorch](https://img.shields.io/badge/PyTorch-Deep%20Learning-ee4c2c?style=for-the-badge&logo=pytorch&logoColor=white)](requirements.txt)
+[![Torchvision](https://img.shields.io/badge/Torchvision-Image%20Models-0f766e?style=for-the-badge)](requirements.txt)
+[![Status](https://img.shields.io/badge/Status-Prototype-f59e0b?style=for-the-badge)](scripts)
 
-- collect raw fish images by species
-- generate augmented training data
-- build label spreadsheets
-- split the dataset into train, validation, and test sets
-- train an EfficientNet-based classifier
-- run inference on new fish photos
+End-to-end fish image classification workflow with dataset prep, augmentation, spreadsheet-based labels, transfer learning, and local inference.
 
-## Species Covered
+<br />
 
-The current labeled training workflow is built around these six classes:
+<img src="assets/hero-collage.jpg" alt="Fish Recognition Project hero collage" width="100%" />
 
-- `china`
-- `copper`
-- `quillback`
-- `silvergray`
-- `tiger`
-- `yelloweye`
+</div>
 
-There is also a `black` folder in the raw image collection, but it is not part of the final six-class training pipeline used by the metadata-based scripts in this repository.
+## Overview
 
-## Project Highlights
+This repository captures the full local workflow used to build a fish-recognition model around six rockfish-related classes. It is not just a single training script. It includes the practical pipeline for:
 
-- EfficientNet-B3 transfer learning with ImageNet pretrained weights
-- Multi-label style spreadsheet-driven annotations
-- Dataset augmentation with `imgaug` and OpenCV
-- Automated train/validation/test split generation
-- Saved PyTorch model weights for local inference
-- Example test images included for quick smoke testing
+- collecting source images
+- generating augmented samples
+- creating label metadata in Excel
+- splitting data into train, validation, and test sets
+- training an EfficientNet-B3 based model in PyTorch
+- running ranked predictions against new images
 
-## Repository Layout
+The project is built around real local experimentation rather than a polished research framework, which makes it useful both as a learning repo and as a base for future cleanup.
 
-```text
-FishRecognitionProject/
-├── models/
-│   ├── my_model.pth
-│   └── trained_rockfish_model_1.pth
-├── NEWDATASET/
-│   ├── finalDataset/
-│   │   ├── train/
-│   │   │   └── image_labels.xlsx
-│   │   ├── valid/
-│   │   │   └── image_labels.xlsx
-│   │   └── test/
-│   │       └── image_labels.xlsx
-│   └── raw_web_images/ and augmented_web_images/  # kept local, not committed in full
-├── scripts/
-│   ├── datasetcreator.py
-│   ├── final_train_using_meta.py
-│   ├── image_augmentor.py
-│   ├── inference_using_meta.py
-│   ├── my_final_train.py
-│   ├── new_train.py
-│   ├── train_test_valid.py
-│   └── train_using_meta.py
-├── test_images/
-│   ├── china_rockfish.jpg
-│   ├── copper.jpg
-│   ├── lingcod.jpg
-│   ├── quillback_rockfish.jpg
-│   ├── Red_rockfish.jpg
-│   └── yelloweye.jpg
-├── requirements.txt
-└── README.md
+## At A Glance
+
+| Area | Details |
+| --- | --- |
+| Task | Fish species image classification |
+| Backbone | `EfficientNet-B3` pretrained on ImageNet |
+| Framework | PyTorch + Torchvision |
+| Image Size | `512 x 512` in the metadata-based training flow |
+| Current Classes | `china`, `copper`, `quillback`, `silvergray`, `tiger`, `yelloweye` |
+| Split Sizes | `13,320` train, `4,440` validation, `4,440` test |
+| Included Assets | scripts, checkpoints, test images, label spreadsheets |
+| Excluded By Default | full raw image corpus, full augmented dataset, local virtualenv |
+
+## Why This Repo Is Useful
+
+- It shows an end-to-end computer vision workflow instead of only model code.
+- It keeps the data-engineering steps visible, including augmentation and label generation.
+- It includes saved model weights and sample images, so the project is easier to inspect and extend.
+- It is small enough to clone, while still preserving the structure of the larger local dataset workflow.
+
+## Workflow
+
+```mermaid
+flowchart LR
+    A["Raw web images"] --> B["Image augmentation"]
+    B --> C["Label spreadsheet creation"]
+    C --> D["Train / valid / test split"]
+    D --> E["EfficientNet-B3 training"]
+    E --> F["Saved PyTorch checkpoints"]
+    F --> G["Inference on new fish images"]
 ```
 
-## Dataset Pipeline
+## Species Currently Modeled
 
-The training workflow in this project is centered on local image folders and Excel-based annotations.
+The committed training flow is built around six classes:
 
-### 1. Raw image collection
+| Class | Notes |
+| --- | --- |
+| `china` | included in final labeled pipeline |
+| `copper` | included in final labeled pipeline |
+| `quillback` | included in final labeled pipeline |
+| `silvergray` | included in final labeled pipeline |
+| `tiger` | included in final labeled pipeline |
+| `yelloweye` | included in final labeled pipeline |
 
-Species images are stored under `NEWDATASET/raw_web_images/<species>/`.
+There is also a `black` raw-image folder locally, but it is not part of the current six-class metadata-based training setup.
 
-### 2. Image augmentation
+## Quick Start
 
-[`scripts/image_augmentor.py`](scripts/image_augmentor.py) creates 100 augmented images per source image using:
+### 1. Clone
 
-- horizontal flips
-- affine transforms
-- gaussian blur
-- dropout
-- resize to `512 x 512`
+```bash
+git clone https://github.com/crocco7575/FishRecognitionProject.git
+cd FishRecognitionProject
+```
 
-The generated files are written to `NEWDATASET/augmented_web_images/<species>/`.
+### 2. Create an environment
 
-### 3. Metadata creation
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
 
-[`scripts/datasetcreator.py`](scripts/datasetcreator.py) copies augmented images into `NEWDATASET/finalDataset/` and writes an `image_labels.xlsx` file where each row contains:
+### 3. Install dependencies
 
-- image filename
-- one-hot style species labels using `X`
+```bash
+pip install -r requirements.txt
+```
 
-### 4. Train/validation/test split
+### 4. Run inference
 
-[`scripts/train_test_valid.py`](scripts/train_test_valid.py) shuffles the labeled dataset and splits it into:
+```bash
+cd scripts
+python inference_using_meta.py
+```
 
-- 60% train
-- 20% validation
-- 20% test
+By default, inference runs against:
 
-The resulting metadata-based split currently contains:
+```text
+../test_images/quillback_rockfish.jpg
+```
 
-- train: `13,320` labeled rows
-- validation: `4,440` labeled rows
-- test: `4,440` labeled rows
+## Example Inference Output
 
-Only the split label spreadsheets are committed here by default. The full image dataset stays local because it is several gigabytes in size.
+This is a real local smoke-test result from the current project setup:
+
+```text
+Predictions for ../test_images/quillback_rockfish.jpg:
+1. tiger - Confidence: 33.76%
+2. yelloweye - Confidence: 31.67%
+3. china - Confidence: 30.51%
+4. silvergray - Confidence: 21.37%
+5. copper - Confidence: 21.00%
+6. quillback - Confidence: 20.83%
+```
+
+## Main Project Files
+
+### Core scripts
+
+| File | Purpose |
+| --- | --- |
+| [`scripts/final_train_using_meta.py`](scripts/final_train_using_meta.py) | main metadata-driven training script |
+| [`scripts/inference_using_meta.py`](scripts/inference_using_meta.py) | loads a saved model and prints ranked predictions |
+| [`scripts/image_augmentor.py`](scripts/image_augmentor.py) | generates augmented images from raw species folders |
+| [`scripts/datasetcreator.py`](scripts/datasetcreator.py) | copies augmented images and builds the label spreadsheet |
+| [`scripts/train_test_valid.py`](scripts/train_test_valid.py) | shuffles and splits the labeled dataset into train, valid, and test |
+
+### Alternate / legacy experiments
+
+| File | Notes |
+| --- | --- |
+| [`scripts/new_train.py`](scripts/new_train.py) | older training experiment |
+| [`scripts/my_final_train.py`](scripts/my_final_train.py) | alternate training flow |
+| [`scripts/train_using_meta.py`](scripts/train_using_meta.py) | related metadata-based training variant |
 
 ## Model Architecture
 
-The main training and inference scripts use a custom `RockfishModel` built on top of `torchvision.models.efficientnet_b3`.
-
-Key details:
-
-- pretrained ImageNet EfficientNet-B3 backbone
-- frozen backbone layers during the metadata-based training flow
-- custom classifier head:
+The current metadata-based training flow uses `torchvision.models.efficientnet_b3` with a custom classifier head:
 
 ```python
 nn.Sequential(
@@ -134,141 +162,107 @@ nn.Sequential(
 )
 ```
 
-The metadata-based training script uses:
+Key training details in the main script:
 
-- image size: `512 x 512`
-- batch size: `8`
-- optimizer: `AdamW`
-- learning rate: `1e-5`
-- weight decay: `1e-4`
-- loss: `BCEWithLogitsLoss`
+- pretrained ImageNet weights
+- frozen backbone layers in the current transfer-learning setup
+- `AdamW` optimizer
+- `BCEWithLogitsLoss`
+- `1e-5` learning rate
+- `1e-4` weight decay
+- batch size `8`
 
-## Main Scripts
+## Dataset Pipeline
 
-### [`scripts/final_train_using_meta.py`](scripts/final_train_using_meta.py)
+### Raw images
 
-Primary metadata-driven training script.
-
-What it does:
-
-- loads label spreadsheets from the split dataset folders
-- builds PyTorch datasets and dataloaders
-- initializes EfficientNet-B3 transfer learning model
-- trains on the training set
-- evaluates on validation and test sets
-- saves weights to `models/trained_rockfish_model_1.pth`
-
-### [`scripts/inference_using_meta.py`](scripts/inference_using_meta.py)
-
-Inference script for running predictions on a single image.
-
-What it does:
-
-- loads class labels from the test metadata spreadsheet
-- restores the saved model weights
-- preprocesses an input image
-- prints ranked predictions and confidence scores
-
-### [`scripts/image_augmentor.py`](scripts/image_augmentor.py)
-
-Builds augmented images from raw source folders using OpenCV and `imgaug`.
-
-### [`scripts/datasetcreator.py`](scripts/datasetcreator.py)
-
-Creates a label spreadsheet after copying augmented images into the final dataset folder.
-
-### [`scripts/train_test_valid.py`](scripts/train_test_valid.py)
-
-Shuffles labeled data and creates train, validation, and test folder splits.
-
-### Legacy / alternate scripts
-
-The following scripts appear to represent earlier or alternate training experiments:
-
-- [`scripts/new_train.py`](scripts/new_train.py)
-- [`scripts/my_final_train.py`](scripts/my_final_train.py)
-- [`scripts/train_using_meta.py`](scripts/train_using_meta.py)
-
-## Setup
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/crocco7575/FishRecognitionProject.git
-cd FishRecognitionProject
-```
-
-### 2. Create a virtual environment
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### 3. Install dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-## Running Inference
-
-From the `scripts/` directory:
-
-```bash
-cd scripts
-python inference_using_meta.py
-```
-
-By default, the script tests against:
+Local source images live under:
 
 ```text
-../test_images/quillback_rockfish.jpg
+NEWDATASET/raw_web_images/<species>/
 ```
 
-A local smoke test in the project environment produced output in this format:
+### Augmentation
+
+[`scripts/image_augmentor.py`](scripts/image_augmentor.py) creates multiple transformed variants per image using:
+
+- horizontal flips
+- affine transforms
+- gaussian blur
+- dropout
+- resizing to `512 x 512`
+
+Augmented images are written to:
 
 ```text
-Predictions for ../test_images/quillback_rockfish.jpg:
-1. tiger - Confidence: 33.76%
-2. yelloweye - Confidence: 31.67%
-3. china - Confidence: 30.51%
-4. silvergray - Confidence: 21.37%
-5. copper - Confidence: 21.00%
-6. quillback - Confidence: 20.83%
+NEWDATASET/augmented_web_images/<species>/
 ```
 
-## Training
+### Spreadsheet labels
 
-From the `scripts/` directory:
+[`scripts/datasetcreator.py`](scripts/datasetcreator.py) builds an `image_labels.xlsx` file where the first column is the filename and the remaining columns represent one-hot-style species labels using `X`.
 
-```bash
-cd scripts
-python final_train_using_meta.py
+### Train / validation / test split
+
+[`scripts/train_test_valid.py`](scripts/train_test_valid.py) shuffles and splits the dataset into:
+
+- 60% train
+- 20% validation
+- 20% test
+
+Current spreadsheet row counts:
+
+- train: `13,320`
+- validation: `4,440`
+- test: `4,440`
+
+## Repository Layout
+
+```text
+FishRecognitionProject/
+├── assets/
+│   └── hero-collage.jpg
+├── models/
+│   ├── my_model.pth
+│   └── trained_rockfish_model_1.pth
+├── NEWDATASET/
+│   └── finalDataset/
+│       ├── image_labels.xlsx
+│       ├── train/image_labels.xlsx
+│       ├── valid/image_labels.xlsx
+│       └── test/image_labels.xlsx
+├── scripts/
+├── test_images/
+├── requirements.txt
+└── README.md
 ```
 
-This script expects:
+## Notes On Data Size
 
-- split dataset folders under `../NEWDATASET/finalDataset/`
-- an `image_labels.xlsx` file inside each split folder
-- write access to `../models/`
+The original local project folder is much larger than what belongs in a normal GitHub repo.
 
-## Notes On Data And GitHub
+| Local Asset | Approximate Size |
+| --- | --- |
+| full project folder | `6.5 GB` |
+| full dataset area | `4.0 GB` |
+| local virtualenv | `2.5 GB` |
 
-The local project folder is much larger than what should normally be committed directly to GitHub.
+Because of that, this repo intentionally keeps the following in version control:
 
-- local project size: about `6.5 GB`
-- local dataset size: about `4.0 GB`
-- local virtual environment size: about `2.5 GB`
+- code
+- model checkpoints
+- sample test images
+- label spreadsheets
+- README and assets
 
-Because of that, this repository is set up to keep the source code, model checkpoints, example test images, and label spreadsheets in version control while leaving the full raw and augmented dataset out of the default commit.
+And it intentionally leaves out the following by default:
 
-If you want to publish the entire dataset later, a better path would be:
+- full raw web-image collection
+- full augmented image corpus
+- split dataset image files
+- local environment files
 
-- Git LFS for selected large assets
-- a release asset bundle
-- a separate dataset repository
-- Kaggle, Hugging Face, or cloud storage hosting
+If the full dataset is published later, better options would be Git LFS, release assets, Hugging Face, Kaggle, or separate dataset storage.
 
 ## Tech Stack
 
@@ -283,15 +277,15 @@ If you want to publish the entire dataset later, a better path would be:
 - scikit-learn
 - OpenPyXL
 
-## Future Improvements
+## Roadmap
 
 - convert the scripts into a reusable package or CLI
-- move hard-coded paths into a config file or command-line arguments
-- add evaluation metrics beyond simple thresholded accuracy
-- add a notebook or report showing training history and confusion analysis
-- support more species and improve class balance
-- add reproducible dataset download instructions
+- replace hard-coded paths with config or arguments
+- add stronger evaluation metrics and visual reports
+- document reproducible dataset assembly
+- improve class balance and prediction quality
+- add notebook-based analysis or experiment tracking
 
 ## Author
 
-Built by Cameron Rocco. Published at [crocco7575/FishRecognitionProject](https://github.com/crocco7575/FishRecognitionProject).
+Built by Cameron Rocco and published at [crocco7575/FishRecognitionProject](https://github.com/crocco7575/FishRecognitionProject).
